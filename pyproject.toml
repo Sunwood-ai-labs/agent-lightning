@@ -25,7 +25,9 @@ dependencies = [
 
 [project.optional-dependencies]
 apo = [
+  "agentops>=0.4.13",
   "poml",
+  "python-dotenv",
 ]
 # It's not recommended to use agentlightning[verl] to install VERL and its dependencies.
 # though it's listed here for completeness.

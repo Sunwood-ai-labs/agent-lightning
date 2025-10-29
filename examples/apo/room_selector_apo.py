@@ -3,15 +3,38 @@
 """This sample code demonstrates how to use an existing APO algorithm to tune the prompts."""
 
 import logging
+import time
+from pathlib import Path
 from typing import Tuple, cast
 
 from openai import AsyncOpenAI
 from room_selector import RoomSelectionTask, load_room_tasks, prompt_template_baseline, room_selector
 
+from dotenv import load_dotenv
+
 from agentlightning import Trainer, configure_logger
 from agentlightning.adapter import TraceToMessages
 from agentlightning.algorithm.apo import APO
 from agentlightning.types import Dataset
+
+from agentlightning import AgentOpsTracer
+tracer = AgentOpsTracer()  # 環境変数 AGENTOPS_API_KEY を自動認識
+
+import os
+import agentops
+from dotenv import load_dotenv
+
+load_dotenv()
+
+AGENTOPS_API_KEY = os.getenv("AGENTOPS_API_KEY") 
+agentops.init(
+    api_key=AGENTOPS_API_KEY,
+    default_tags=['custom integration']
+)
+script_path = Path(__file__).resolve()
+print(f"Example script path: {script_path}")
+print("Waiting 10 seconds before starting training...\n--------------------------------")
+time.sleep(10)
 
 
 def load_train_val_dataset() -> Tuple[Dataset[RoomSelectionTask], Dataset[RoomSelectionTask]]:
@@ -32,9 +55,18 @@ def setup_apo_logger(file_path: str = "apo.log") -> None:
     logging.getLogger("agentlightning.algorithm.apo").addHandler(file_handler)
 
 
+def load_local_env() -> None:
+    """Load environment variables from a colocated .env file when present."""
+
+    dotenv_path = Path(__file__).with_name(".env")
+    if dotenv_path.exists():
+        load_dotenv(dotenv_path=dotenv_path, override=False)
+
+
 def main() -> None:
     configure_logger()
     setup_apo_logger()
+    load_local_env()
 
     openai_client = AsyncOpenAI()
 
@@ -60,6 +92,7 @@ def main() -> None:
         # APO algorithm needs an adapter to process the traces produced by rollouts
         # Use this adapter to convert spans to messages
         adapter=TraceToMessages(),
+        tracer=tracer,
     )
     dataset_train, dataset_val = load_train_val_dataset()
     trainer.fit(agent=room_selector, train_dataset=dataset_train, val_dataset=dataset_val)

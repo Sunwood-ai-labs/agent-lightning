@@ -12,6 +12,26 @@ The folder showcases three distinct use cases: using the built-in APO algorithm 
 
 Follow the [installation guide](../../docs/tutorials/installation.md) to install Agent-Lightning and APO-extra dependencies. All examples also require an OpenAI-compatible API service.
 
+### Quickstart with `uv`
+
+From the repository root, install the dependencies required by this example:
+
+```bash
+uv sync --extra apo
+```
+
+Copy `.env` into place (or create it yourself) and populate it with an `OPENAI_API_KEY`. The training script now loads this file automatically:
+
+```bash
+cp examples/apo/.env.example examples/apo/.env  # Edit OPENAI_API_KEY inside
+```
+
+Run the sample with `uv run` so it uses the freshly created virtual environment:
+
+```bash
+uv run python examples/apo/room_selector_apo.py
+```
+
 ## Included Files
 
 | File/Directory | Description |
